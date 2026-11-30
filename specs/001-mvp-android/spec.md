@@ -135,3 +135,71 @@ Decline/Expire → next n+1; empty → UNFILLED. At most one OFFERED at a time.
 | Nearby open broadcast | Not in MVP |
 | Admin surface | Web only |
 | Phone reveal | Optional P1; chat first |
+| Privacy policy URL | Provisional `https://framewithme.app/privacy` (ops may replace before Play submit; same path must stay valid or redirect) |
+| Deposit refund windows | See §13 (MVP product defaults; counsel review tracked as ops follow-up, not a blocker for implement) |
+| Calendar granularity | **Superseded by `003-creative-dayboard`**: hour windows + multi-block/day; MVP day Open/Busy remains until 003 ships |
+
+
+---
+
+## 13. Deposit & refund copy (MVP defaults)
+
+User-facing deposit screens MUST show amount **before** pay. Refund behavior for MVP:
+
+| Case | Policy (user-visible summary) |
+|---|---|
+| Studio cancels ≥ 48h before first function date | Full deposit refund flagged for ops within 5–7 business days |
+| Studio cancels < 48h before first function date | Deposit retained unless admin overrides with reason |
+| Talent no-show / talent cancels after confirm | Studio may receive deposit back (ops refund flag); talent may receive no-show strike |
+| Platform force-cancel (admin) | Deposit refund-flagged; both parties notified |
+
+Copy keys live in i18n (`pay.deposit*`, `pay.refund*`). Auto-payout automation is out of scope; admin **refund flag** is the ops action.
+
+---
+
+## 14. Privacy, DPDP & account lifecycle
+
+- **Privacy policy URL**: `https://framewithme.app/privacy` (provisional; publish before Play production track).
+- **In-app**: Settings link opens this URL; store listing uses the same URL.
+- **Account deletion / export (DPDP-oriented)**: User may request delete or data export from Settings (P1 FR-AUTH-05). MVP plan:
+  - Soft-suspend immediately; PII scrub or anonymize within 30 days except records legally retained (payments audit, dispute).
+  - Export: JSON of profile, jobs summary, reviews (no other users’ phones).
+  - Admin actions that touch user data remain in audit log.
+
+---
+
+## 15. Security requirements (design lock)
+
+| ID | Requirement |
+|---|---|
+| SEC-RLS-1 | All user-owned tables use Supabase RLS; service role only on edge/admin |
+| SEC-PII-1 | Lookbook/search responses MUST NOT include peer `phone_e164` until reveal rules allow (MVP: chat first) |
+| SEC-OTP-1 | OTP codes MUST NOT appear in app logs, analytics, or error reports |
+| SEC-PAY-1 | Razorpay webhooks MUST verify signature; handlers idempotent |
+| SEC-ADM-1 | Admin routes require allowlist/`admin` claim; no ban/refund UI in Android |
+| SEC-AUD-1 | Suspend, force-cancel, refund-flag, verify write `AdminAction` audit rows |
+| SEC-STO-1 | Storage buckets not publicly listable; signed/thumbnail URLs for media |
+| SEC-ENV-1 | Committed env examples use placeholders only — never real keys |
+
+---
+
+## 16. UX acceptance (wireframe-backed)
+
+Design MUST meet or beat `wireframes/index.html`. Pre-implement design review confirms:
+
+| Area | Acceptance |
+|---|---|
+| Language | First-run language screen before long forms; EN/TE/HI; Noto for te/hi |
+| Studio home | “New call sheet” is primary gel CTA |
+| Lookbook | Portfolio/work-first cards, not spreadsheet rows |
+| Queue | Ordered crew queue with clear priority |
+| Offer style | Ranked vs Instant explained in plain language on offer-type screen |
+| Deposit | Amount (e.g. ₹3,750) visible before pay |
+| Errors | Localized, plain-language keys (no raw stack traces) |
+| Calendar | Open vs Busy distinct by color **and** label |
+| Offer inbox | Countdown readable; Accept / Pass large primary/secondary |
+| Bookings | Deposit status shown simply (pending / paid) |
+| Navigation | Always back or next; no dead-end screens in J1–J2 |
+| Quality | Cinema-set visual language; fewer taps than WhatsApp group hiring for happy path |
+
+Runtime device QA remains in tasks (customer-perspective passes) but does **not** block `/speckit-implement` once this design lock is checked.

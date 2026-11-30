@@ -24,5 +24,6 @@ Read and obey `.specify/memory/constitution.md` for every change.
 - User-facing work: run Customer Perspective Agent (`.cursor/agents/customer-perspective.md`)
 
 ## Spec Kit
-Active feature: `.specify/feature.json` → `specs/001-mvp-android/`  
-Prefer updating `spec.md` / `plan.md` / `tasks.md` when behavior changes.
+Active feature: `.specify/feature.json` (currently `specs/013-fix-fixed-tabbar/`)  
+Prefer updating `spec.md` / `plan.md` / `tasks.md` when behavior changes.  
+Code map: `docs/mobile-architecture.md` · Spec↔code: `specs/IMPLEMENTATION.md`

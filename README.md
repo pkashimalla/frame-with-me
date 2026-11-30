@@ -1,142 +1,113 @@
 # Frame With Me
 
-India-first **Android** marketplace for photography/videography studios to hire freelance crew  
-(assistants, second shooters, leads, cine, drone) — inspired by [ShootWith.Me](https://shootwith.me/), built for Indian multi-day weddings.
+Android-first marketplace for Indian photography crews — **one network**: anyone can post a shoot need (**Hire help**) and anyone can pick work (**Find work**). Home is **calendar-led**. Admin ban/refund tools stay on **web only**.
 
-| Surface | Who | Tech (planned) |
+| Surface | Path | Role |
 |---|---|---|
-| Mobile app | Studios & freelancers | Expo → Android |
-| Admin web | Platform team only | Separate web app |
-| Backend | Shared | Supabase + Razorpay + FCM |
+| Mobile (Expo) | `apps/mobile` | Crew: hire + take work |
+| Admin (Next.js) | `apps/admin` | Platform ops |
+| Domain | `packages/domain` | Pure TypeScript use-cases |
+| UI kit | `packages/ui` | Shared React Native primitives |
+| Backend | `supabase/` | Schema + RLS migrations |
+
+UX north star: `wireframes/index.html` + ShootWith.Me calendar clarity. **Green = Accepted/Booked only.** Plain India English; UI strings via `t()` (en / te / hi).
 
 ---
 
-## Spec-Driven Development (Spec Kit)
+## What’s implemented (mobile demo)
 
-This repo is run **spec-first**. Do not invent product behavior in code without updating specs.
+Shipped against Spec Kit features **001–010, 012–013** (demo seeds / ports; production backends still stubbed where noted).
 
-| Artifact | Path |
+| Area | Behavior |
 |---|---|
-| **Constitution** (binding rules) | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) |
-| Active feature pointer | [`.specify/feature.json`](.specify/feature.json) |
-| **MVP spec** | [`specs/001-mvp-android/spec.md`](specs/001-mvp-android/spec.md) |
-| **Plan** | [`specs/001-mvp-android/plan.md`](specs/001-mvp-android/plan.md) |
-| **Tasks** | [`specs/001-mvp-android/tasks.md`](specs/001-mvp-android/tasks.md) |
-| Post-change security/memory gate | [`.specify/checklists/post-change-security-memory.md`](.specify/checklists/post-change-security-memory.md) |
-| Customer UX agent | [`.cursor/agents/customer-perspective.md`](.cursor/agents/customer-perspective.md) |
-| Agent entry | [`AGENTS.md`](AGENTS.md) |
+| **Onboarding** | Language → phone OTP (dev adapter) → optional profile flavor → `/home` |
+| **Home** | Calendar month + day list; Hire help / Find work; program-day Status actions |
+| **Shell** | Fixed bottom tabs Home · Calendar · Offers · More; header Messages + Profile |
+| **Hire help** | Calendar → need → Find crew / Favorites / interest → offers → deposit (hirer) |
+| **Find work** | Offers list; accept / pass; booking / dayboard |
+| **Portfolio** | Public + edit; gear; Instagram/YouTube open externally |
+| **Izzat Status share** | In-app camera/gallery → preview → WhatsApp Status; **no ₹ on Status** |
+| **i18n** | English, Telugu, Hindi |
+| **Admin web** | Users / jobs / refunds / audit shells |
 
-### Constitution highlights
-1. **Security & user data safety** — highest priority  
-2. **Memory-safe** code — no leaks; checklist after every change  
-3. **On-demand loading** — paginate; feel fast  
-4. **Notification ports** — free `wa.me` now, Cloud API later without rewrite  
-5. **SoC** — UI → use-cases → repositories → adapters  
-6. **Reusable UI** + **en / te / hi**  
-7. **Strong domain tests**  
-8. **Admin = web only**  
-9. **Customer-perspective gate** for ease of use  
+**Not done yet:** remember last language on cold start (spec `011`); live Supabase OTP/Realtime; full Razorpay; voice hire.
 
-### Optional: install Spec Kit CLI
+**Code map + control flow:** [`docs/mobile-architecture.md`](docs/mobile-architecture.md)  
+**Spec ↔ code status:** [`specs/IMPLEMENTATION.md`](specs/IMPLEMENTATION.md)
+
+---
+
+## Repo layout
+
+```
+apps/mobile/          Expo Router Android app
+  app/                Routes (/, /home, /calendar, /offers, …)
+  src/shell/          Tab bar, ShellScreen, More sheet
+  src/media/          Camera + OS share adapters (izzat)
+  src/data/           Demo seeds
+  src/i18n/           Locale JSON
+packages/domain/      Booking, hire, share (money-off-Status), ports
+packages/ui/          MonthCalendar, IconTabBar, …
+supabase/migrations/  Postgres + RLS
+specs/NNN-*/          Spec Kit: spec → plan → tasks
+.specify/             Constitution, feature pointer, checklists
+```
+
+**Layering:** UI screens → domain use-cases → repository ports → adapters (`getContainer()`). Never put payments/notifications/ban tools in mobile UI without ports; admin stays web.
+
+---
+
+## Control flow (short)
+
+1. **Cold start:** `index` → language → OTP → optional flavor → `/home`  
+2. **Hire help:** home → hire calendar → hire → find crew / favorites → offers → deposit  
+3. **Find work:** home or Offers tab → offers → accept/pass  
+4. **Status share:** program day CTAs → `/izzat-share` → capture → OS share  
+5. **Tabs:** Home / Calendar / Offers replace routes; bar is a **flex sibling** under `ShellScreen` (not absolute-only)
+
+Details: [`docs/mobile-architecture.md`](docs/mobile-architecture.md).
+
+---
+
+## Run locally
+
 ```bash
-uv tool install specify-cli
-# then use /speckit-specify, /speckit-plan, /speckit-tasks, /speckit-implement in your agent
-```
-Manual SDD artifacts are already present under `.specify/` and `specs/001-mvp-android/`.
+# Root install (workspaces)
+npm install
 
----
+# Mobile
+cd apps/mobile
+npx expo start
 
-## Wireframes (try UX now)
-
-Open in Chrome/Edge:
-
-[`wireframes/index.html`](wireframes/index.html)
-
-- Cinema-set UI, lookbook hiring, call sheets, shoot calendar  
-- Language: **English / తెలుగు / हिन्दी** (pill on phone or Language screen)  
-
-Implementation must **meet or beat** this wireframe.
-
----
-
-## Product docs (research)
-
-| Doc | Purpose |
-|---|---|
-| [specs/00-product-overview.md](specs/00-product-overview.md) | Vision |
-| [specs/01-shootwithme-parity.md](specs/01-shootwithme-parity.md) | SWM feature map |
-| [specs/02-india-customizations.md](specs/02-india-customizations.md) | India extras |
-| [specs/03-functional-requirements.md](specs/03-functional-requirements.md) | FR list |
-| [specs/07-mvp-scope.md](specs/07-mvp-scope.md) | Lean MVP cut |
-| [specs/09-android-platform.md](specs/09-android-platform.md) | Android-only |
-| [specs/10-i18n-languages.md](specs/10-i18n-languages.md) | i18n |
-| [specs/11-admin-ops.md](specs/11-admin-ops.md) | Admin web |
-
----
-
-## First-time mobile developer — how you’ll test
-
-You have a **Google Pixel** and will test on **laptop first**. App code is not scaffolded yet; when it is:
-
-### A. Laptop (every day)
-1. Install [Node.js LTS](https://nodejs.org/)  
-2. Install [Android Studio](https://developer.android.com/studio) → create a Virtual Device  
-3. From repo (after `apps/mobile` exists):
-   ```bash
-   cd apps/mobile
-   npm install
-   npx expo start
-   ```
-4. Press `a` to open the **emulator**, or use Expo Dev Tools  
-
-### B. Google Pixel (USB)
-1. On phone: **Settings → Developer options → USB debugging ON**  
-2. Connect USB; allow debugging  
-3. Same Wi‑Fi as PC for Expo Go, **or**:
-   ```bash
-   npx expo run:android
-   ```
-   (needed later for Razorpay / full native modules)
-
-### C. Share APK with studios
-```bash
-npm i -g eas-cli
-eas login
-eas build --platform android --profile preview
+# Admin
+cd apps/admin
+npm run dev
 ```
 
-### D. Play Store
-`eas build --platform android --profile production` → upload **AAB** to Play Console (Internal testing first).
-
-Full detail: `specs/009` / plan.md §8.
+Copy `apps/mobile/.env.example` / `apps/admin/.env.example` as needed. Demo auth does not require a live Supabase project.
 
 ---
 
-## Planned architecture (separation of concerns)
+## Spec-driven development
 
-```
-apps/mobile  →  ViewModels/Hooks  →  packages/domain (use-cases)
-                                      ↓
-                                 Repositories
-                                      ↓
-                         Supabase / Razorpay / FCM / wa.me adapters
+1. Read [`.specify/memory/constitution.md`](.specify/memory/constitution.md)  
+2. Active feature: [`.specify/feature.json`](.specify/feature.json) → under `specs/`  
+3. Order: constitution → specify → plan → tasks → implement → converge  
+4. Cursor skills: `.cursor/skills/speckit-*/SKILL.md` (`/speckit-*`)
 
-apps/admin   →  same domain moderation use-cases (web UI)
-```
+Completed product tracks (high level): calendar home, logout, dual-path hire + favorites, app shell, **unified crew network (010)**, **izzat Status share (012)**, **fixed tab bar (013)**.
 
----
-
-## Status
-
-| Item | Status |
-|---|---|
-| Wireframes | Done |
-| Spec Kit constitution + MVP spec/plan/tasks | Done |
-| Cursor rules + customer agent | Done |
-| Expo app / admin code | **Not started** — next: Phase 0 tasks |
+After code changes: complete `.specify/checklists/post-change-security-memory.md`. After UX: `.cursor/agents/customer-perspective.md`.
 
 ---
 
-## Next step
+## Principles (constitution)
 
-Implement **T001** in `specs/001-mvp-android/tasks.md` (scaffold Expo monorepo) when you say go.
+1. Security & user data safety  
+2. Memory efficiency / no leaks  
+3. On-demand loading & perceived speed  
+4. Separation of concerns (UI → use-cases → repositories → adapters)  
+5. Reusable design-system UI + en/te/hi i18n  
+6. Tests for domain logic  
+
+Hard rules: admin = web only; no hardcoded user-facing strings; paginate lists; Status share never shows money.  
